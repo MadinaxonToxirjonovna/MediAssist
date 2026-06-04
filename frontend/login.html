@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MediAssist — Kirish</title>
+    <link rel="icon" href="/assets/medical-icon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/styles.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <script>tailwind.config={theme:{extend:{colors:{brand:{50:"#EFF6FF",100:"#DBEAFE",500:"#3B82F6",600:"#2563EB",700:"#1D4ED8"},success:"#10B981",danger:"#EF4444",bg:"#F9FAFB"},fontFamily:{sans:["Inter","system-ui","sans-serif"]}}}};</script>
+  </head>
+  <body class="min-h-screen bg-bg font-sans text-slate-800 flex items-center justify-center px-4 py-8">
+    <div class="w-full max-w-md">
+      <div class="flex items-center justify-center gap-2 mb-6">
+        <div class="w-11 h-11 rounded-xl bg-brand-500 text-white flex items-center justify-center shadow-sm">
+          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v8m-4-4h8m-9 9h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        </div>
+        <div>
+          <div class="text-lg font-bold text-slate-900">MediAssist</div>
+          <div class="text-xs text-slate-500" data-i18n="appTagline">AI sog'liq portali</div>
+        </div>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-6">
+        <div class="flex rounded-lg border border-slate-200 p-0.5 mb-5 text-sm">
+          <button id="tabLogin" class="flex-1 py-2 rounded-md font-medium">Kirish</button>
+          <button id="tabRegister" class="flex-1 py-2 rounded-md font-medium">Ro'yxatdan o'tish</button>
+        </div>
+
+        <form id="authForm" class="space-y-3">
+          <label class="block" id="nameField" style="display:none">
+            <div id="lblName" class="text-sm font-medium text-slate-700 mb-1">Ism</div>
+            <input id="name" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" placeholder="" />
+          </label>
+          <label class="block">
+            <div class="text-sm font-medium text-slate-700 mb-1">Email</div>
+            <input id="email" type="email" required class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" placeholder="email@example.com" />
+          </label>
+          <label class="block">
+            <div id="lblPassword" class="text-sm font-medium text-slate-700 mb-1">Parol</div>
+            <input id="password" type="password" required minlength="6" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" placeholder="••••••" />
+          </label>
+          <button id="submitBtn" type="submit" class="w-full rounded-lg bg-brand-600 hover:bg-brand-700 text-white py-2.5 font-medium">
+            <span id="submitLabel">Kirish</span>
+          </button>
+          <div id="authError" class="hidden rounded-lg border border-red-200 bg-red-50 text-red-700 p-2.5 text-sm"></div>
+        </form>
+
+        <div class="mt-4 text-[11px] text-slate-400 text-center leading-relaxed">
+          Demo admin: <b>admin@mediassist.uz</b> / <b>admin123</b>
+        </div>
+      </div>
+
+      <div class="flex justify-center gap-1 mt-4 text-xs">
+        <div class="inline-flex rounded-lg border border-slate-200 bg-white p-0.5">
+          <button class="ma-lang-btn px-2 py-1 rounded-md font-bold" data-lang="uz">UZ</button>
+          <button class="ma-lang-btn px-2 py-1 rounded-md font-bold" data-lang="en">EN</button>
+          <button class="ma-lang-btn px-2 py-1 rounded-md font-bold" data-lang="ru">RU</button>
+        </div>
+        <button id="ma-theme-btn" title="Theme" class="w-9 h-9 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 flex items-center justify-center"></button>
+      </div>
+      <p class="text-[11px] text-slate-400 text-center mt-4" data-i18n="disclaimer"></p>
+    </div>
+
+    <script src="/assets/common.js"></script>
+    <script>
+      // If already logged in, skip to home.
+      if (MA.token) location.href = "/index.html";
+
+      const T = {
+        uz: { login: "Kirish", register: "Ro'yxatdan o'tish", name: "Ism", namePh: "Ismingiz", password: "Parol" },
+        en: { login: "Log in", register: "Register", name: "Name", namePh: "Your name", password: "Password" },
+        ru: { login: "Войти", register: "Регистрация", name: "Имя", namePh: "Ваше имя", password: "Пароль" },
+      };
+      let mode = "login";
+
+      function applyMode() {
+        const t = T[MA.lang];
+        document.getElementById("nameField").style.display = mode === "register" ? "block" : "none";
+        document.getElementById("submitLabel").textContent = mode === "login" ? t.login : t.register;
+        document.getElementById("tabLogin").textContent = t.login;
+        document.getElementById("tabRegister").textContent = t.register;
+        document.getElementById("tabLogin").className =
+          "flex-1 py-2 rounded-md font-medium " + (mode === "login" ? "bg-brand-600 text-white" : "text-slate-600");
+        document.getElementById("tabRegister").className =
+          "flex-1 py-2 rounded-md font-medium " + (mode === "register" ? "bg-brand-600 text-white" : "text-slate-600");
+        document.getElementById("lblName").textContent = t.name;
+        document.getElementById("name").placeholder = t.namePh;
+        document.getElementById("lblPassword").textContent = t.password;
+      }
+      document.getElementById("tabLogin").addEventListener("click", () => { mode = "login"; applyMode(); });
+      document.getElementById("tabRegister").addEventListener("click", () => { mode = "register"; applyMode(); });
+
+      function showError(msg) {
+        const el = document.getElementById("authError");
+        el.textContent = msg; el.classList.remove("hidden");
+      }
+
+      document.getElementById("authForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        document.getElementById("authError").classList.add("hidden");
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value;
+        const name = document.getElementById("name").value.trim();
+        const path = mode === "login" ? "/api/auth/login" : "/api/auth/register";
+        const body = mode === "login" ? { email, password } : { email, password, name };
+        try {
+          const r = await MA.api(path, { method: "POST", body: JSON.stringify(body) });
+          MA.saveSession(r.token, r.user);
+          location.href = "/index.html";
+        } catch (err) {
+          showError(err.message || "Xatolik");
+        }
+      });
+
+      MA.boot();        // applies i18n on the login page (no nav)
+      applyMode();
+      MA.applyTheme();  // set the theme icon
+      document.getElementById("ma-theme-btn").addEventListener("click", MA.toggleTheme);
+      document.addEventListener("ma:lang", applyMode);
+    </script>
+  </body>
+</html>

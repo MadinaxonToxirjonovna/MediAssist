@@ -1,0 +1,14 @@
+version: "3.8"
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: diabetes-predictor
+    ports:
+      # FastAPI serves both the API (/api/*) and the UI (/) on this port.
+      - "8000:8000"
+    environment:
+      LOG_LEVEL: info
+    restart: unless-stopped

@@ -1,0 +1,68 @@
+============================================================
+  MediAssist  —  AI sog'liq portali
+============================================================
+
+------------------------------------------------------------
+ O'ZBEKCHA  —  Boshqa kompyuterda ishga tushirish
+------------------------------------------------------------
+
+1. Bu papkani RAR/ZIP dan to'liq chiqaring (extract).
+
+2. Agar Python o'rnatilmagan bo'lsa:
+   - https://www.python.org/downloads/ saytidan Python 3.12 ni yuklang.
+   - O'rnatishda "Add python.exe to PATH" katagiga BELGI qo'ying (muhim!).
+
+3. "start.bat" faylini ikki marta bosing (double-click).
+   - Birinchi marta 2-5 daqiqa ketadi (kutubxonalar yuklanadi).
+   - Keyin brauzer avtomatik ochiladi: http://127.0.0.1:8000/
+
+4. Tugatish uchun qora oynani (terminal) yoping.
+
+MUHIM: RAR qilishdan oldin ".venv" papkasini O'CHIRING.
+        U eski kompyuterga bog'langan va ko'chmaydi.
+        (start.bat uni yangi kompyuterda o'zi qayta yaratadi.)
+
+------------------------------------------------------------
+ ENGLISH  —  Running on another computer
+------------------------------------------------------------
+
+1. Extract this whole folder from the RAR/ZIP.
+
+2. If Python is not installed:
+   - Download Python 3.12 from https://www.python.org/downloads/
+   - During install, TICK "Add python.exe to PATH" (important!).
+
+3. Double-click "start.bat".
+   - First run takes 2-5 minutes (it installs dependencies).
+   - The browser opens automatically at http://127.0.0.1:8000/
+
+4. Close the black terminal window to stop the server.
+
+IMPORTANT: DELETE the ".venv" folder before making the RAR.
+           It is tied to the old PC and is NOT portable.
+           (start.bat recreates it on the new PC automatically.)
+
+------------------------------------------------------------
+ Troubleshooting
+------------------------------------------------------------
+
+* "Python was not found" / Microsoft Store opens:
+    You have the Store stub, not real Python.
+    Install from python.org and tick "Add to PATH".
+
+* Dependency install fails on Python 3.14:
+    Install Python 3.12 instead — some packages have no 3.14
+    wheels yet. start.bat will prefer 3.12 automatically if present.
+
+* Multiprocessing / "bootstrapping phase" crash:
+    Do NOT run "uvicorn ... --reload" by hand.
+    Always launch with start.bat (or: .venv\Scripts\python.exe run.py).
+
+* Optional real AI (instead of the built-in offline mode):
+    Set an environment variable before launching:
+      set ANTHROPIC_API_KEY=sk-ant-...
+    Then run start.bat. Without it, the app still works in mock mode.
+
+============================================================
+ NOT a substitute for a doctor. Emergencies in UZ: call 103.
+============================================================

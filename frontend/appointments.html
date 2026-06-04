@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MediAssist — Qabullar</title>
+    <link rel="icon" href="/assets/medical-icon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/styles.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <script>tailwind.config={theme:{extend:{colors:{brand:{50:"#EFF6FF",100:"#DBEAFE",500:"#3B82F6",600:"#2563EB",700:"#1D4ED8"},success:"#10B981",danger:"#EF4444",bg:"#F9FAFB"},fontFamily:{sans:["Inter","system-ui","sans-serif"]}}}};</script>
+  </head>
+  <body>
+    <div id="ma-nav" data-active="appts"></div>
+
+    <main class="max-w-4xl mx-auto px-4 py-8">
+      <div class="flex items-center justify-between mb-6 gap-3">
+        <div>
+          <h1 class="text-2xl font-semibold text-slate-900" data-i18n-key="ap.title">Shifokor qabullari</h1>
+          <p class="text-slate-500 text-sm" data-i18n-key="ap.sub">Qachon, qayerga, qaysi shifokorga borishingizni belgilang.</p>
+        </div>
+        <button id="addBtn" class="rounded-lg bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 font-medium text-sm" data-i18n="common.add">Qo'shish</button>
+      </div>
+
+      <div id="apList" class="space-y-3"></div>
+
+      <div id="apDialog" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-md max-h-[90vh] overflow-y-auto">
+          <div class="p-5 border-b border-slate-100 sticky top-0 bg-white rounded-t-2xl">
+            <h2 class="text-lg font-semibold" data-i18n-key="ap.formTitle">Yangi qabul</h2>
+          </div>
+          <form id="apForm" class="p-5 space-y-3">
+            <input type="hidden" id="apId" />
+            <label class="block">
+              <div class="text-sm font-medium mb-1" data-i18n-key="ap.doctor">Shifokor ismi</div>
+              <input id="apDoctor" required class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+            </label>
+            <label class="block">
+              <div class="text-sm font-medium mb-1" data-i18n-key="ap.specialty">Mutaxassisligi</div>
+              <input id="apSpec" placeholder="Kardiolog" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+            </label>
+            <label class="block">
+              <div class="text-sm font-medium mb-1" data-i18n-key="ap.location">Manzil</div>
+              <input id="apLoc" placeholder="Klinika nomi va manzili" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+            </label>
+            <label class="block">
+              <div class="text-sm font-medium mb-1" data-i18n-key="ap.when">Sana va vaqt</div>
+              <input id="apWhen" required type="datetime-local" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+            </label>
+            <label class="block">
+              <div class="text-sm font-medium mb-1" data-i18n-key="ap.notes">Eslatma</div>
+              <textarea id="apNotes" rows="2" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"></textarea>
+            </label>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" id="apCancel" class="rounded-lg border border-slate-200 px-4 py-2 text-sm" data-i18n="common.cancel">Bekor</button>
+              <button type="submit" class="rounded-lg bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 text-sm font-medium" data-i18n="common.save">Saqlash</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </main>
+
+    <script src="/assets/common.js"></script>
+    <script src="/assets/page.js"></script>
+    <script>
+      Object.assign(MA.dict.uz, { ap:{title:"Shifokor qabullari", sub:"Qachon, qayerga, qaysi shifokorga borishingizni belgilang.", formTitle:"Yangi qabul", doctor:"Shifokor ismi", specialty:"Mutaxassisligi", location:"Manzil", when:"Sana va vaqt", notes:"Eslatma"}});
+      Object.assign(MA.dict.en, { ap:{title:"Doctor appointments", sub:"Mark when, where, and which doctor.", formTitle:"New appointment", doctor:"Doctor name", specialty:"Specialty", location:"Location", when:"Date & time", notes:"Notes"}});
+      Object.assign(MA.dict.ru, { ap:{title:"Приёмы у врача", sub:"Укажите когда, куда и к какому врачу.", formTitle:"Новый приём", doctor:"Имя врача", specialty:"Специальность", location:"Адрес", when:"Дата и время", notes:"Заметка"}});
+      MA.page({ active: "appts" });
+
+      const dlg = document.getElementById("apDialog");
+      function openDialog(a) {
+        document.getElementById("apId").value = a?.id || "";
+        document.getElementById("apDoctor").value = a?.doctor_name || "";
+        document.getElementById("apSpec").value = a?.specialty || "";
+        document.getElementById("apLoc").value = a?.location || "";
+        document.getElementById("apWhen").value = a?.when_at?.slice(0, 16) || "";
+        document.getElementById("apNotes").value = a?.notes || "";
+        dlg.classList.remove("hidden");
+      }
+      function closeDialog() { dlg.classList.add("hidden"); }
+      document.getElementById("addBtn").addEventListener("click", () => openDialog());
+      document.getElementById("apCancel").addEventListener("click", closeDialog);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) closeDialog(); });
+
+      document.getElementById("apForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const id = document.getElementById("apId").value;
+        const body = {
+          doctor_name: document.getElementById("apDoctor").value.trim(),
+          specialty: document.getElementById("apSpec").value.trim(),
+          location: document.getElementById("apLoc").value.trim(),
+          when_at: document.getElementById("apWhen").value,
+          notes: document.getElementById("apNotes").value.trim(),
+        };
+        try {
+          if (id) await MA.api(`/api/appointments/${id}`, { method: "PUT", body: JSON.stringify(body) });
+          else    await MA.api(`/api/appointments`,        { method: "POST", body: JSON.stringify(body) });
+          closeDialog();
+          load();
+        } catch (err) { alert(err.message); }
+      });
+
+      async function load() {
+        const list = document.getElementById("apList");
+        try {
+          const items = await MA.api("/api/appointments");
+          if (!items.length) { list.innerHTML = `<div class="text-slate-400 text-sm">${MA.t("common.none")}</div>`; return; }
+          list.innerHTML = items.map(render).join("");
+          list.querySelectorAll("[data-edit]").forEach((b) => b.addEventListener("click", () => {
+            openDialog(items.find(x => x.id === Number(b.dataset.edit)));
+          }));
+          list.querySelectorAll("[data-del]").forEach((b) => b.addEventListener("click", async () => {
+            if (!confirm(MA.t("common.confirmDelete"))) return;
+            await MA.api(`/api/appointments/${b.dataset.del}`, { method: "DELETE" });
+            load();
+          }));
+        } catch (e) {
+          list.innerHTML = `<div class="rounded-xl border border-red-200 bg-red-50 text-red-700 p-4 text-sm">${e.message}</div>`;
+        }
+      }
+      function render(a) {
+        const when = new Date(a.when_at);
+        const fmt = isNaN(when) ? a.when_at : when.toLocaleString();
+        const past = !isNaN(when) && when < new Date();
+        return `<div class="rounded-xl border ${past ? "border-slate-100 bg-slate-50" : "border-slate-200 bg-white"} p-4 flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <div class="font-semibold text-slate-900">🩺 ${escapeHtml(a.doctor_name)}${a.specialty ? ` · <span class="text-slate-500 font-normal">${escapeHtml(a.specialty)}</span>` : ""}</div>
+            <div class="text-xs text-slate-600 mt-1">${fmt}</div>
+            ${a.location ? `<div class="text-xs text-slate-500 mt-0.5">📍 ${escapeHtml(a.location)}</div>` : ""}
+            ${a.notes ? `<div class="text-xs text-slate-600 mt-2">${escapeHtml(a.notes)}</div>` : ""}
+          </div>
+          <div class="flex gap-1 shrink-0">
+            <button data-edit="${a.id}" class="text-xs rounded px-2 py-1 hover:bg-slate-100" data-i18n="common.edit">Tahrir</button>
+            <button data-del="${a.id}" class="text-xs rounded px-2 py-1 text-red-600 hover:bg-red-50" data-i18n="common.delete">O'chir</button>
+          </div>
+        </div>`;
+      }
+      function escapeHtml(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+      load();
+    </script>
+  </body>
+</html>

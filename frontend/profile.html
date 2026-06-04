@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MediAssist — Profil</title>
+    <link rel="icon" href="/assets/medical-icon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/styles.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <script>tailwind.config={theme:{extend:{colors:{brand:{50:"#EFF6FF",100:"#DBEAFE",500:"#3B82F6",600:"#2563EB",700:"#1D4ED8"},success:"#10B981",danger:"#EF4444",bg:"#F9FAFB"},fontFamily:{sans:["Inter","system-ui","sans-serif"]}}}};</script>
+  </head>
+  <body>
+    <div id="ma-nav"></div>
+
+    <main class="max-w-2xl mx-auto w-full px-4 py-8">
+      <div class="bg-white border border-slate-200 rounded-2xl p-6 ma-fade-in">
+        <div class="flex items-center gap-4">
+          <div id="pf-avatar" class="w-16 h-16 rounded-full bg-brand-100 text-brand-700 text-2xl font-bold flex items-center justify-center">?</div>
+          <div>
+            <div id="pf-name" class="text-xl font-bold text-slate-900">—</div>
+            <div id="pf-email" class="text-sm text-slate-500">—</div>
+            <span id="pf-role" class="inline-block mt-1 text-[11px] uppercase rounded-full px-2 py-0.5 bg-amber-100 text-amber-700"></span>
+          </div>
+        </div>
+
+        <div id="pf-stats" class="grid grid-cols-4 gap-2 mt-6 text-center"></div>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-2xl p-6 mt-4 ma-fade-in">
+        <h2 class="font-semibold text-slate-900 mb-4" data-i18n-key="pf.editTitle">Profilni tahrirlash</h2>
+        <form id="pf-form" class="space-y-4">
+          <label class="block">
+            <div class="text-sm font-medium text-slate-700 mb-1" data-i18n-key="pf.name">Ism</div>
+            <input id="f-name" class="w-full rounded-xl border border-slate-200 px-3 py-2.5" />
+          </label>
+
+          <label class="block" id="specialtyField" style="display:none">
+            <div class="text-sm font-medium text-slate-700 mb-1" data-i18n-key="pf.specialty">Mutaxassislik</div>
+            <select id="f-specialty" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 bg-white"></select>
+          </label>
+
+          <div class="border-t border-slate-100 pt-4">
+            <div class="text-sm font-medium text-slate-700 mb-2" data-i18n-key="pf.changePw">Parolni o'zgartirish (ixtiyoriy)</div>
+            <input id="f-current" type="password" placeholder="" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 mb-2" />
+            <input id="f-new" type="password" placeholder="" minlength="6" class="w-full rounded-xl border border-slate-200 px-3 py-2.5" />
+          </div>
+
+          <div class="flex items-center gap-3">
+            <button class="rounded-xl bg-brand-600 hover:bg-brand-700 text-white px-5 py-2.5 font-semibold" data-i18n="common.save">Saqlash</button>
+            <span id="pf-saved" class="hidden text-emerald-600 text-sm">✓</span>
+          </div>
+          <div id="pf-error" class="hidden rounded-xl border border-red-200 bg-red-50 text-red-700 p-3 text-sm"></div>
+        </form>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-2xl p-6 mt-4 ma-fade-in flex items-center justify-between">
+        <div>
+          <div class="font-semibold text-slate-900" data-i18n-key="pf.notifs">Eslatmalar</div>
+          <div class="text-sm text-slate-500" data-i18n-key="pf.notifsHint">Dori va qabul vaqtida ovozli eslatma</div>
+        </div>
+        <button id="pf-enable-notifs" class="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium hover:bg-slate-50">Yoqish</button>
+      </div>
+
+      <button id="pf-logout" class="w-full mt-4 rounded-xl border border-red-200 text-red-600 py-3 font-medium hover:bg-red-50" data-i18n="common.logout">Chiqish</button>
+    </main>
+
+    <script src="/assets/common.js"></script>
+    <script src="/assets/page.js"></script>
+    <script>
+      const SPECIALTIES = [
+        ["general_practitioner", "Umumiy amaliyot shifokori", "General practitioner", "Врач общей практики"],
+        ["cardiologist", "Kardiolog", "Cardiologist", "Кардиолог"],
+        ["endocrinologist", "Endokrinolog", "Endocrinologist", "Эндокринолог"],
+        ["dermatologist", "Dermatolog", "Dermatologist", "Дерматолог"],
+        ["neurologist", "Nevrolog", "Neurologist", "Невролог"],
+        ["pediatrician", "Pediatr", "Pediatrician", "Педиатр"],
+        ["gastroenterologist", "Gastroenterolog", "Gastroenterologist", "Гастроэнтеролог"],
+        ["pulmonologist", "Pulmonolog", "Pulmonologist", "Пульмонолог"],
+        ["psychiatrist", "Psixiatr", "Psychiatrist", "Психиатр"],
+        ["gynecologist", "Ginekolog", "Gynecologist", "Гинеколог"],
+        ["urologist", "Urolog", "Urologist", "Уролог"],
+        ["ophthalmologist", "Oftalmolog", "Ophthalmologist", "Офтальмолог"],
+        ["dentist", "Stomatolog", "Dentist", "Стоматолог"],
+        ["surgeon", "Jarroh", "Surgeon", "Хирург"],
+        ["infectious_disease", "Infeksionist", "Infectious disease specialist", "Инфекционист"],
+        ["oncologist", "Onkolog", "Oncologist", "Онколог"],
+        ["nephrologist", "Nefrolog", "Nephrologist", "Нефролог"],
+        ["rheumatologist", "Revmatolog", "Rheumatologist", "Ревматолог"],
+      ];
+      Object.assign(MA.dict.uz, { pf:{editTitle:"Profilni tahrirlash", name:"Ism", specialty:"Mutaxassislik", changePw:"Parolni o'zgartirish (ixtiyoriy)", notifs:"Eslatmalar", notifsHint:"Dori va qabul vaqtida ovozli eslatma",
+        stats:{history:"Tahlillar", meds:"Dorilar", appts:"Qabullar", questions:"Savollar"}, saved:"Saqlandi"}});
+      Object.assign(MA.dict.en, { pf:{editTitle:"Edit profile", name:"Name", specialty:"Specialty", changePw:"Change password (optional)", notifs:"Reminders", notifsHint:"Sound alert at medication & visit times",
+        stats:{history:"Analyses", meds:"Meds", appts:"Visits", questions:"Questions"}, saved:"Saved"}});
+      Object.assign(MA.dict.ru, { pf:{editTitle:"Редактировать профиль", name:"Имя", specialty:"Специальность", changePw:"Сменить пароль (необязательно)", notifs:"Напоминания", notifsHint:"Звуковое уведомление во время приёма лекарств и визитов",
+        stats:{history:"Анализы", meds:"Лекарства", appts:"Приёмы", questions:"Вопросы"}, saved:"Сохранено"}});
+      MA.page({ active: "profile" });
+
+      const LI = { uz: 1, en: 2, ru: 3 };
+      function specLabel(key){ const s = SPECIALTIES.find(x=>x[0]===key); return s ? s[LI[MA.lang]||1] : key; }
+
+      function fillSpecialties(selected) {
+        const sel = document.getElementById("f-specialty");
+        const i = LI[MA.lang] || 1;
+        sel.innerHTML = `<option value="">—</option>` + SPECIALTIES.map((row) =>
+          `<option value="${row[0]}" ${row[0]===selected?"selected":""}>${row[i]}</option>`).join("");
+      }
+
+      async function render() {
+        const u = MA.user || (await MA.loadMe());
+        if (!u) return;
+        document.getElementById("pf-avatar").textContent = (u.name || u.email)[0].toUpperCase();
+        document.getElementById("pf-name").textContent = u.name || "—";
+        document.getElementById("pf-email").textContent = u.email;
+        const roleEl = document.getElementById("pf-role");
+        const roleMap = {
+          user: {uz:"Foydalanuvchi",en:"User",ru:"Пользователь"}[MA.lang],
+          doctor: {uz:"Shifokor",en:"Doctor",ru:"Врач"}[MA.lang],
+          admin: "Admin",
+        };
+        roleEl.textContent = roleMap[u.role] + (u.role==="doctor" && u.specialty ? " · " + specLabel(u.specialty) : "");
+        document.getElementById("f-name").value = u.name || "";
+        if (u.role === "doctor" || u.role === "admin") {
+          document.getElementById("specialtyField").style.display = "block";
+          fillSpecialties(u.specialty || "");
+        }
+      }
+
+      async function loadStats() {
+        const wrap = document.getElementById("pf-stats");
+        try {
+          const [h, m, a, q] = await Promise.all([
+            MA.api("/api/history?limit=500").catch(()=>[]),
+            MA.api("/api/medications").catch(()=>[]),
+            MA.api("/api/appointments").catch(()=>[]),
+            MA.api("/api/questions").catch(()=>[]),
+          ]);
+          const cards = [
+            [h.length, MA.t("pf.stats.history")], [m.length, MA.t("pf.stats.meds")],
+            [a.length, MA.t("pf.stats.appts")], [q.length, MA.t("pf.stats.questions")],
+          ];
+          wrap.innerHTML = cards.map(([n,l]) =>
+            `<div class="rounded-xl bg-slate-50 py-3"><div class="text-2xl font-bold text-slate-900">${n}</div><div class="text-[11px] text-slate-500">${l}</div></div>`).join("");
+        } catch(e){}
+      }
+
+      document.getElementById("pf-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        document.getElementById("pf-error").classList.add("hidden");
+        const body = { name: document.getElementById("f-name").value.trim() };
+        const specEl = document.getElementById("f-specialty");
+        if (document.getElementById("specialtyField").style.display !== "none") body.specialty = specEl.value;
+        const np = document.getElementById("f-new").value;
+        if (np) { body.new_password = np; body.current_password = document.getElementById("f-current").value; }
+        try {
+          const r = await MA.api("/api/auth/profile", { method: "PUT", body: JSON.stringify(body) });
+          MA.user = r.user;
+          const ok = document.getElementById("pf-saved"); ok.classList.remove("hidden");
+          setTimeout(()=>ok.classList.add("hidden"), 1500);
+          document.getElementById("f-current").value=""; document.getElementById("f-new").value="";
+          render();
+        } catch (err) {
+          const el = document.getElementById("pf-error"); el.textContent = err.message; el.classList.remove("hidden");
+        }
+      });
+
+      document.getElementById("pf-logout").addEventListener("click", MA.logout);
+
+      function refreshRemBtn() {
+        const btn = document.getElementById("pf-enable-notifs");
+        const on = MA.remindersOn();
+        btn.textContent = on ? MA.t("rem.turnOff") : MA.t("rem.turnOn");
+        btn.className = "rounded-xl px-4 py-2 text-sm font-semibold " +
+          (on ? "border border-red-200 text-red-600 hover:bg-red-50" : "bg-brand-600 text-white hover:bg-brand-700");
+      }
+      document.getElementById("pf-enable-notifs").addEventListener("click", () => {
+        if (MA.remindersOn()) MA.disableReminders();
+        else {
+          MA.enableReminders();
+          // little confirmation ring + sound
+          MA.showAlarm({ icon:"🔔", title: MA.t("rem.enabled"), lines:[], sound:true });
+          setTimeout(MA.dismissAlarm, 1100);
+        }
+        refreshRemBtn();
+      });
+
+      document.addEventListener("ma:lang", () => { render(); loadStats(); refreshRemBtn(); });
+      render(); loadStats(); refreshRemBtn();
+    </script>
+  </body>
+</html>

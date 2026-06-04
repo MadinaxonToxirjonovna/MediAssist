@@ -1,0 +1,19 @@
+# MediAssist — Python dependencies
+# Version ranges so it installs on Python 3.11–3.14.
+
+fastapi>=0.110,<1.0
+uvicorn[standard]>=0.32,<1.0
+pydantic>=2.7,<3.0
+scikit-learn>=1.4,<2.0
+joblib>=1.3,<2.0
+numpy>=1.26,<3.0
+pandas>=2.1,<3.0
+python-multipart>=0.0.9
+httpx>=0.27,<1.0
+pytest>=8.0,<9.0
+
+# News (RSS aggregation)
+feedparser>=6.0,<7.0
+
+# Optional — only needed if ANTHROPIC_API_KEY is set for real AI diagnosis.
+anthropic>=0.39,<1.0
