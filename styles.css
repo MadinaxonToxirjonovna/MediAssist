@@ -1,0 +1,352 @@
+/* MediAssist global styles — on top of Tailwind CDN. */
+
+:root {
+  --brand: #3b82f6;
+  --brand-600: #2563eb;
+  --success: #10b981;
+  --danger: #ef4444;
+}
+
+/* ---------- Base / centering fix ---------- */
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+  /* Prevent layout shift when scrollbar appears/disappears (the "pushed to
+     the right" effect). */
+  scrollbar-gutter: stable;
+}
+html,
+body {
+  margin: 0;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden; /* kill accidental horizontal scroll */
+}
+body {
+  font-size: 16.5px; /* slightly larger for readability (elderly-friendly) */
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Larger, friendlier controls */
+button,
+input,
+select,
+textarea {
+  font-size: 1rem;
+}
+input,
+select,
+textarea {
+  min-height: 44px; /* comfortable touch targets */
+}
+button {
+  cursor: pointer;
+}
+
+/* ---------- Diabetes form fields ---------- */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+.field-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #334155;
+}
+.field-unit {
+  font-size: 0.72rem;
+  font-weight: 400;
+  color: #94a3b8;
+}
+.field-input {
+  width: 100%;
+  border-radius: 0.6rem;
+  border: 1px solid #e2e8f0;
+  padding: 0.65rem 0.8rem;
+  color: #0f172a;
+  background: #fff;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.field-input:focus {
+  outline: none;
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.16);
+}
+.field-input.invalid {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12);
+}
+
+/* Language toggle */
+.ma-lang-btn {
+  color: #64748b;
+  transition: background-color 0.18s, color 0.18s, transform 0.18s;
+}
+.ma-lang-btn.active {
+  background: var(--brand);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(59, 130, 246, 0.35);
+}
+
+/* Language change toast (also reused for small status messages) */
+.ma-lang-toast {
+  position: fixed;
+  top: -60px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 90;
+  background: #0f172a;
+  color: #fff;
+  padding: 0.55rem 1.1rem;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.3);
+  opacity: 0;
+  transition: top 0.35s cubic-bezier(.2,.8,.2,1), opacity 0.35s;
+  pointer-events: none;
+}
+.ma-lang-toast.show {
+  top: 16px;
+  opacity: 1;
+}
+
+/* "Enable reminders?" prompt */
+.ma-rem-prompt {
+  position: fixed;
+  top: -120px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 70;
+  width: min(560px, calc(100vw - 24px));
+  transition: top 0.4s cubic-bezier(.2,.8,.2,1), opacity 0.4s;
+  opacity: 0;
+  pointer-events: none;
+}
+.ma-rem-prompt.show {
+  top: 14px;
+  opacity: 1;
+  pointer-events: auto;
+}
+.ma-rem-card {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 1rem;
+  padding: 0.85rem 1rem;
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.18);
+}
+@media (max-width: 520px) {
+  .ma-rem-card { flex-wrap: wrap; }
+}
+
+/* Verdict variants (diabetes result) */
+.verdict-healthy {
+  border-color: rgba(16, 185, 129, 0.3);
+  background: rgba(16, 185, 129, 0.07);
+  color: #065f46;
+}
+.verdict-healthy .icon-bg {
+  background: rgba(16, 185, 129, 0.16);
+  color: var(--success);
+}
+.verdict-diabetic {
+  border-color: rgba(239, 68, 68, 0.3);
+  background: rgba(239, 68, 68, 0.07);
+  color: #7f1d1d;
+}
+.verdict-diabetic .icon-bg {
+  background: rgba(239, 68, 68, 0.16);
+  color: var(--danger);
+}
+.bar-healthy { background: var(--success); }
+.bar-diabetic { background: var(--danger); }
+
+/* ---------- Animations ---------- */
+@keyframes ma-fade-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes ma-pop {
+  0%   { opacity: 0; transform: scale(0.96); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes ma-slide-up {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes ma-ring {
+  0%, 100% { transform: rotate(0); }
+  20% { transform: rotate(-12deg); }
+  40% { transform: rotate(12deg); }
+  60% { transform: rotate(-8deg); }
+  80% { transform: rotate(8deg); }
+}
+@keyframes ma-pulse-ring {
+  0%   { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.5); }
+  70%  { box-shadow: 0 0 0 18px rgba(239, 68, 68, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+}
+@keyframes ma-spin { to { transform: rotate(360deg); } }
+
+.ma-fade-in { animation: ma-fade-in 0.4s ease both; }
+.ma-pop { animation: ma-pop 0.25s ease both; }
+
+/* Opacity-only entrance for <main>. IMPORTANT: do NOT use transform here —
+   a lingering transform on <main> (from animation-fill-mode: both) would turn
+   it into the containing block for position:fixed children, trapping modals
+   inside the (short) main box instead of the full viewport. opacity is safe. */
+@keyframes ma-fade-opacity { from { opacity: 0; } to { opacity: 1; } }
+.ma-fade-main { animation: ma-fade-opacity 0.4s ease both; }
+
+/* Stagger children that have .ma-stagger */
+.ma-stagger > * { animation: ma-slide-up 0.45s ease both; }
+.ma-stagger > *:nth-child(2) { animation-delay: 0.05s; }
+.ma-stagger > *:nth-child(3) { animation-delay: 0.1s; }
+.ma-stagger > *:nth-child(4) { animation-delay: 0.15s; }
+.ma-stagger > *:nth-child(5) { animation-delay: 0.2s; }
+.ma-stagger > *:nth-child(6) { animation-delay: 0.25s; }
+
+/* Global gentle transitions for interactive elements */
+a, button, .card, input, select, textarea {
+  transition: background-color 0.15s, color 0.15s, box-shadow 0.15s,
+    transform 0.15s, border-color 0.15s;
+}
+.card-hover:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08); }
+button:active { transform: translateY(1px); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ---------- Floating chat widget ---------- */
+#ma-chat-toggle {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 60;
+}
+#ma-chat-panel {
+  position: fixed;
+  right: 18px;
+  bottom: 84px;
+  width: 360px;
+  max-width: calc(100vw - 36px);
+  height: 70vh;
+  max-height: 560px;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  transform-origin: bottom right;
+  animation: ma-pop 0.2s ease both;
+}
+#ma-chat-panel.hidden { display: none; }
+.ma-bubble-user {
+  background: var(--brand-600);
+  color: #fff;
+  border-radius: 14px 14px 4px 14px;
+}
+.ma-bubble-bot {
+  background: #f1f5f9;
+  color: #0f172a;
+  border-radius: 14px 14px 14px 4px;
+}
+
+/* ---------- Alarm modal ---------- */
+#ma-alarm {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(3px);
+}
+#ma-alarm.show { display: flex; }
+#ma-alarm .alarm-card {
+  animation: ma-pop 0.25s ease both;
+}
+.alarm-bell {
+  animation: ma-ring 1s ease-in-out infinite;
+  display: inline-block;
+}
+.alarm-pulse { animation: ma-pulse-ring 1.4s infinite; }
+
+@media (max-width: 640px) {
+  .field-input { font-size: 1rem; }
+  body { font-size: 16px; }
+}
+
+/* ===================== DARK MODE ===================== */
+/* Activated by adding `dark` to <html>. These selectors (html.dark .x) have
+   higher specificity than Tailwind's single-class utilities, so they win
+   without needing to edit every element. */
+html.dark { color-scheme: dark; }
+html.dark body { background-color: #0b1220; color: #e2e8f0; }
+
+/* Surfaces */
+html.dark .bg-bg { background-color: #0b1220 !important; }
+html.dark .bg-white { background-color: #1e293b !important; }
+html.dark .bg-white\/95 { background-color: rgba(30, 41, 59, 0.95) !important; }
+html.dark .bg-slate-50 { background-color: #0f172a !important; }
+html.dark .bg-slate-100 { background-color: #334155 !important; }
+
+/* Brand tints */
+html.dark .bg-brand-50 { background-color: rgba(59, 130, 246, 0.18) !important; }
+html.dark .bg-brand-100 { background-color: rgba(59, 130, 246, 0.28) !important; }
+html.dark .text-brand-600,
+html.dark .text-brand-700 { color: #93c5fd !important; }
+
+/* Text */
+html.dark .text-slate-900 { color: #f1f5f9 !important; }
+html.dark .text-slate-800 { color: #e2e8f0 !important; }
+html.dark .text-slate-700 { color: #cbd5e1 !important; }
+html.dark .text-slate-600 { color: #cbd5e1 !important; }
+html.dark .text-slate-500 { color: #94a3b8 !important; }
+html.dark .text-slate-400 { color: #7c8aa0 !important; }
+
+/* Borders */
+html.dark .border-slate-200 { border-color: #334155 !important; }
+html.dark .border-slate-100 { border-color: #243349 !important; }
+
+/* Form controls */
+html.dark input,
+html.dark select,
+html.dark textarea,
+html.dark .field-input {
+  background-color: #1e293b;
+  border-color: #475569;
+  color: #f1f5f9;
+}
+html.dark .field-input::placeholder,
+html.dark input::placeholder,
+html.dark textarea::placeholder { color: #64748b; }
+html.dark select option { background-color: #1e293b; color: #f1f5f9; }
+
+/* Widgets */
+html.dark .ma-bubble-bot { background: #334155; color: #e2e8f0; }
+html.dark #ma-chat-panel { background: #1e293b; border-color: #334155; }
+html.dark #ma-alarm .alarm-card { background: #1e293b; color: #e2e8f0; }
+html.dark .ma-rem-card { background: #1e293b; border-color: #334155; }
+
+/* Disclaimer + accent banners stay readable on dark */
+html.dark .bg-amber-50 { background-color: rgba(245, 158, 11, 0.16) !important; }
+html.dark .text-amber-800 { color: #fcd34d !important; }
+html.dark .border-amber-200 { border-color: rgba(245, 158, 11, 0.35) !important; }
+
+/* Soft shadows look heavy on dark — lighten them */
+html.dark .shadow-sm,
+html.dark .shadow-xl,
+html.dark .shadow-2xl,
+html.dark .shadow-lg { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5) !important; }

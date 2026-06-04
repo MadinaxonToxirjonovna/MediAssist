@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MediAssist — Tekshiruv</title>
+    <link rel="icon" href="/assets/medical-icon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/styles.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <script>tailwind.config={theme:{extend:{colors:{brand:{50:"#EFF6FF",100:"#DBEAFE",500:"#3B82F6",600:"#2563EB",700:"#1D4ED8"},success:"#10B981",danger:"#EF4444",bg:"#F9FAFB"},fontFamily:{sans:["Inter","system-ui","sans-serif"]}}}};</script>
+  </head>
+  <body>
+    <div id="ma-nav"></div>
+
+    <main class="max-w-3xl mx-auto w-full px-4 py-8">
+      <h1 class="text-2xl font-bold text-slate-900 mb-1" data-i18n-key="dg.title">Tekshiruv turini tanlang</h1>
+      <p class="text-slate-500 mb-5" data-i18n-key="dg.sub">Alomatlaringizni yozing yoki maxsus skriningni tanlang.</p>
+
+      <!-- Type selector -->
+      <div class="grid grid-cols-2 gap-3 mb-6 ma-stagger">
+        <button data-type="general" class="dg-tab card-hover text-left rounded-2xl border-2 p-4 bg-white">
+          <div class="text-3xl">🩺</div>
+          <div class="font-semibold text-slate-900 mt-1" data-i18n-key="dg.general">Alomatlar bo'yicha</div>
+          <div class="text-xs text-slate-500" data-i18n-key="dg.generalSub">Ko'plab kasalliklar uchun AI tahlil</div>
+        </button>
+        <button data-type="diabetes" class="dg-tab card-hover text-left rounded-2xl border-2 p-4 bg-white">
+          <div class="text-3xl">🩸</div>
+          <div class="font-semibold text-slate-900 mt-1" data-i18n-key="dg.diabetes">Diabet skrining</div>
+          <div class="text-xs text-slate-500" data-i18n-key="dg.diabetesSub">8 ko'rsatkich asosida</div>
+        </button>
+      </div>
+
+      <p class="text-[12px] text-slate-400 mb-5" data-i18n-key="dg.covers">AI tahlil quyidagilarni qamraydi: shamollash, gripp, gipertoniya, teri kasalliklari, oshqozon-ichak, siydik yo'llari infeksiyasi, kamqonlik, astma, ruhiy holat va boshqalar.</p>
+
+      <!-- GENERAL section -->
+      <section id="sec-general">
+        <form id="gen-form" class="bg-white border border-slate-200 rounded-2xl p-5 space-y-4">
+          <label class="block">
+            <div class="text-sm font-semibold text-slate-700 mb-1.5" data-i18n-key="dg.symptomsLbl">Alomatlaringiz</div>
+            <textarea id="gen-symptoms" rows="5" required minlength="3" maxlength="4000" class="w-full rounded-xl border border-slate-200 px-3 py-2.5" placeholder="Masalan: 3 kundan beri tomoq og'rig'i, isitma 38°C, quruq yo'tal..."></textarea>
+          </label>
+          <label class="block">
+            <div class="text-sm font-semibold text-slate-700 mb-1.5" data-i18n-key="dg.imageLbl">Rasm yoki tahlil (ixtiyoriy)</div>
+            <input id="gen-image" type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="block w-full text-sm" />
+          </label>
+          <button id="gen-submit" class="rounded-xl bg-brand-600 hover:bg-brand-700 text-white px-6 py-3 font-semibold inline-flex items-center gap-2">
+            <svg id="gen-spin" class="hidden h-4 w-4" style="animation:ma-spin 0.8s linear infinite" fill="none" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" class="opacity-25"></circle><path fill="currentColor" d="M4 12a8 8 0 018-8V0C5.4 0 0 5.4 0 12h4z" class="opacity-75"></path></svg>
+            <span data-i18n-key="dg.analyse">Tahlil qilish</span>
+          </button>
+          <div id="gen-error" class="hidden rounded-xl border border-red-200 bg-red-50 text-red-700 p-3 text-sm"></div>
+        </form>
+
+        <section id="gen-result" class="hidden mt-5 bg-white border border-slate-200 rounded-2xl p-5 ma-fade-in">
+          <div id="gen-urgency" class="inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold"></div>
+          <p id="gen-summary" class="text-slate-700 mt-3"></p>
+          <h3 class="text-sm font-semibold text-slate-900 mt-4" data-i18n-key="dg.conditions">Ehtimoliy holatlar</h3>
+          <ul id="gen-conditions" class="mt-2 space-y-1.5 text-sm"></ul>
+          <h3 class="text-sm font-semibold text-slate-900 mt-4" data-i18n-key="dg.advice">Maslahatlar</h3>
+          <ul id="gen-advice" class="mt-2 space-y-1 text-sm list-disc pl-5 text-slate-700"></ul>
+          <p id="gen-model" class="mt-4 text-xs text-slate-400"></p>
+        </section>
+      </section>
+
+      <!-- DIABETES section -->
+      <section id="sec-diabetes" class="hidden">
+        <form id="dia-form" class="bg-white border border-slate-200 rounded-2xl p-5 grid sm:grid-cols-2 gap-4" novalidate>
+          <div class="field"><label class="field-label" for="d-pregnancies"><span data-i18n-key="f.preg">Homiladorlik</span><span class="field-unit">(soni)</span></label><input id="d-pregnancies" type="number" min="0" max="20" step="1" class="field-input" placeholder="0"/></div>
+          <div class="field"><label class="field-label" for="d-glucose"><span data-i18n-key="f.glucose">Glyukoza</span><span class="field-unit">(mg/dL)</span></label><input id="d-glucose" type="number" min="40" max="250" step="0.1" class="field-input" placeholder="120"/></div>
+          <div class="field"><label class="field-label" for="d-bp"><span data-i18n-key="f.bp">Qon bosimi</span><span class="field-unit">(mm Hg)</span></label><input id="d-bp" type="number" min="40" max="130" step="0.1" class="field-input" placeholder="80"/></div>
+          <div class="field"><label class="field-label" for="d-skin"><span data-i18n-key="f.skin">Teri qalinligi</span><span class="field-unit">(mm)</span></label><input id="d-skin" type="number" min="5" max="80" step="0.1" class="field-input" placeholder="20"/></div>
+          <div class="field"><label class="field-label" for="d-insulin"><span data-i18n-key="f.insulin">Insulin</span><span class="field-unit">(μU/mL)</span></label><input id="d-insulin" type="number" min="15" max="900" step="0.1" class="field-input" placeholder="80"/></div>
+          <div class="field"><label class="field-label" for="d-bmi"><span data-i18n-key="f.bmi">TMI</span><span class="field-unit">(kg/m²)</span></label><input id="d-bmi" type="number" min="10" max="60" step="0.1" class="field-input" placeholder="28.5"/></div>
+          <div class="field"><label class="field-label" for="d-dpf"><span data-i18n-key="f.dpf">Nasl koeffitsienti</span><span class="field-unit">(o'nlik)</span></label><input id="d-dpf" type="number" min="0.05" max="2.5" step="0.001" class="field-input" placeholder="0.45"/></div>
+          <div class="field"><label class="field-label" for="d-age"><span data-i18n-key="f.age">Yosh</span><span class="field-unit">(yil)</span></label><input id="d-age" type="number" min="10" max="110" step="1" class="field-input" placeholder="35"/></div>
+          <div class="sm:col-span-2 flex flex-wrap gap-3 pt-1">
+            <button id="dia-submit" class="rounded-xl bg-brand-600 hover:bg-brand-700 text-white px-6 py-3 font-semibold inline-flex items-center gap-2">
+              <svg id="dia-spin" class="hidden h-4 w-4" style="animation:ma-spin 0.8s linear infinite" fill="none" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" class="opacity-25"></circle><path fill="currentColor" d="M4 12a8 8 0 018-8V0C5.4 0 0 5.4 0 12h4z" class="opacity-75"></path></svg>
+              <span data-i18n-key="dg.analyse">Tahlil qilish</span>
+            </button>
+            <button type="button" id="dia-sample" class="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700" data-i18n-key="dg.sample">Namuna</button>
+          </div>
+          <div id="dia-error" class="sm:col-span-2 hidden rounded-xl border border-red-200 bg-red-50 text-red-700 p-3 text-sm"></div>
+        </form>
+
+        <section id="dia-result" class="hidden mt-5 bg-white border border-slate-200 rounded-2xl p-5 ma-fade-in">
+          <div id="dia-badge" class="rounded-xl p-4 flex items-center gap-3 border">
+            <div id="dia-icon" class="w-10 h-10 rounded-full flex items-center justify-center"></div>
+            <div><p class="text-xs uppercase tracking-wide" id="dia-label"></p><p class="text-lg font-bold" id="dia-value"></p></div>
+          </div>
+          <div class="mt-4">
+            <div class="flex items-center justify-between text-sm mb-1"><span class="text-slate-600" data-i18n-key="dg.confidence">Ishonchlilik</span><span class="font-semibold" id="dia-conf">—</span></div>
+            <div class="h-2 rounded-full bg-slate-100 overflow-hidden"><div id="dia-bar" class="h-full w-0 transition-all duration-500"></div></div>
+          </div>
+          <p id="dia-msg" class="mt-4 text-sm text-slate-700"></p>
+        </section>
+      </section>
+    </main>
+
+    <script src="/assets/common.js"></script>
+    <script src="/assets/page.js"></script>
+    <script>
+      Object.assign(MA.dict.uz, { dg:{title:"Tekshiruv turini tanlang", sub:"Alomatlaringizni yozing yoki maxsus skriningni tanlang.", general:"Alomatlar bo'yicha", generalSub:"Ko'plab kasalliklar uchun AI tahlil", diabetes:"Diabet skrining", diabetesSub:"8 ko'rsatkich asosida", covers:"AI tahlil quyidagilarni qamraydi: shamollash, gripp, gipertoniya, teri kasalliklari, oshqozon-ichak, siydik yo'llari infeksiyasi, kamqonlik, astma, ruhiy holat va boshqalar.", symptomsLbl:"Alomatlaringiz", imageLbl:"Rasm yoki tahlil (ixtiyoriy)", analyse:"Tahlil qilish", conditions:"Ehtimoliy holatlar", advice:"Maslahatlar", confidence:"Ishonchlilik", sample:"Namuna", healthy:"Sog'lom", diabetic:"Diabet xavfi", verdict:"Bashorat" },
+        f:{preg:"Homiladorlik",glucose:"Glyukoza",bp:"Qon bosimi",skin:"Teri qalinligi",insulin:"Insulin",bmi:"TMI",dpf:"Nasl koeffitsienti",age:"Yosh"},
+        urg:{low:"Past xavf",moderate:"O'rtacha",high:"Yuqori",emergency:"SHOSHILINCH — 103"}});
+      Object.assign(MA.dict.en, { dg:{title:"Choose a checkup type", sub:"Describe your symptoms or pick a specific screening.", general:"By symptoms", generalSub:"AI analysis for many diseases", diabetes:"Diabetes screening", diabetesSub:"Based on 8 metrics", covers:"AI analysis covers: colds, flu, hypertension, skin conditions, GI issues, urinary infections, anemia, asthma, mental health and more.", symptomsLbl:"Your symptoms", imageLbl:"Image or lab report (optional)", analyse:"Analyse", conditions:"Likely conditions", advice:"Advice", confidence:"Confidence", sample:"Sample", healthy:"Healthy", diabetic:"Diabetes risk", verdict:"Prediction" },
+        f:{preg:"Pregnancies",glucose:"Glucose",bp:"Blood pressure",skin:"Skin thickness",insulin:"Insulin",bmi:"BMI",dpf:"Pedigree fn",age:"Age"},
+        urg:{low:"Low risk",moderate:"Moderate",high:"High",emergency:"EMERGENCY — call 103"}});
+      Object.assign(MA.dict.ru, { dg:{title:"Выберите тип осмотра", sub:"Опишите симптомы или выберите конкретный скрининг.", general:"По симптомам", generalSub:"AI анализ для многих болезней", diabetes:"Скрининг диабета", diabetesSub:"На основе 8 показателей", covers:"AI анализ охватывает: простуду, грипп, гипертонию, кожные болезни, ЖКТ, инфекции мочевых путей, анемию, астму, психическое здоровье и др.", symptomsLbl:"Ваши симптомы", imageLbl:"Изображение или анализ (необязательно)", analyse:"Анализировать", conditions:"Вероятные состояния", advice:"Рекомендации", confidence:"Уверенность", sample:"Пример", healthy:"Здоров", diabetic:"Риск диабета", verdict:"Прогноз" },
+        f:{preg:"Беременности",glucose:"Глюкоза",bp:"Давление",skin:"Толщина кожи",insulin:"Инсулин",bmi:"ИМТ",dpf:"Коэф. наследств.",age:"Возраст"},
+        urg:{low:"Низкий риск",moderate:"Средний",high:"Высокий",emergency:"ЭКСТРЕННО — звоните 103"}});
+      MA.page({ active: "diagnose" });
+
+      const urgClass = { low:"bg-emerald-50 text-emerald-700 border border-emerald-200", moderate:"bg-amber-50 text-amber-800 border border-amber-200", high:"bg-orange-50 text-orange-800 border border-orange-200", emergency:"bg-red-50 text-red-700 border border-red-200" };
+
+      // ----- Type switching -----
+      let activeType = location.hash === "#diabetes" ? "diabetes" : "general";
+      function applyType() {
+        document.getElementById("sec-general").classList.toggle("hidden", activeType !== "general");
+        document.getElementById("sec-diabetes").classList.toggle("hidden", activeType !== "diabetes");
+        document.querySelectorAll(".dg-tab").forEach((t) => {
+          const on = t.dataset.type === activeType;
+          t.classList.toggle("border-brand-500", on);
+          t.classList.toggle("bg-brand-50", on);
+          t.classList.toggle("border-slate-200", !on);
+        });
+      }
+      document.querySelectorAll(".dg-tab").forEach((t) => t.addEventListener("click", () => { activeType = t.dataset.type; applyType(); }));
+      applyType();
+
+      // ----- General AI diagnose -----
+      document.getElementById("gen-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        document.getElementById("gen-error").classList.add("hidden");
+        const symptoms = document.getElementById("gen-symptoms").value.trim();
+        if (symptoms.length < 3) return;
+        const fd = new FormData();
+        fd.append("symptoms", symptoms);
+        const img = document.getElementById("gen-image").files[0];
+        if (img) fd.append("image", img);
+        const spin = document.getElementById("gen-spin"), btn = document.getElementById("gen-submit");
+        spin.classList.remove("hidden"); btn.disabled = true;
+        try {
+          const r = await MA.api("/api/diagnose", { method: "POST", body: fd });
+          renderGen(r);
+        } catch (err) {
+          const el = document.getElementById("gen-error"); el.textContent = err.message; el.classList.remove("hidden");
+        } finally { spin.classList.add("hidden"); btn.disabled = false; }
+      });
+      function renderGen(r) {
+        document.getElementById("gen-result").classList.remove("hidden");
+        const b = document.getElementById("gen-urgency");
+        b.className = `inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold ${urgClass[r.urgency]||urgClass.low}`;
+        b.textContent = MA.t("urg."+r.urgency);
+        document.getElementById("gen-summary").textContent = MA.lang==="uz"?r.summary_uz:r.summary_en;
+        document.getElementById("gen-conditions").innerHTML = (r.likely_conditions||[]).map(c =>
+          `<li class="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2"><span>${MA.lang==="uz"?c.name_uz:c.name_en}</span><span class="text-[10px] uppercase ${urgClass[c.urgency]||urgClass.low} rounded-full px-2 py-0.5">${MA.t("urg."+c.urgency)}</span></li>`).join("") || `<li class="text-slate-400">—</li>`;
+        document.getElementById("gen-advice").innerHTML = ((MA.lang==="uz"?r.advice_uz:r.advice_en)||[]).map(a=>`<li>${MA.escapeHtml(a)}</li>`).join("");
+        document.getElementById("gen-model").textContent = "model: " + r.used_model;
+        document.getElementById("gen-result").scrollIntoView({behavior:"smooth",block:"nearest"});
+      }
+
+      // ----- Diabetes ML -----
+      const DF = { "d-pregnancies":["pregnancies",0,20,true], "d-glucose":["glucose",40,250,false], "d-bp":["bloodPressure",40,130,false], "d-skin":["skinThickness",5,80,false], "d-insulin":["insulin",15,900,false], "d-bmi":["bmi",10,60,false], "d-dpf":["diabetesPedigreeFunction",0.05,2.5,false], "d-age":["age",10,110,false] };
+      document.getElementById("dia-sample").addEventListener("click", () => {
+        const s = {"d-pregnancies":2,"d-glucose":130,"d-bp":78,"d-skin":25,"d-insulin":90,"d-bmi":31.5,"d-dpf":0.45,"d-age":35};
+        for (const [id,v] of Object.entries(s)) document.getElementById(id).value = v;
+      });
+      document.getElementById("dia-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const err = document.getElementById("dia-error"); err.classList.add("hidden");
+        const data = {}; const errors = [];
+        for (const [id,[key,min,max,allowZero]] of Object.entries(DF)) {
+          const el = document.getElementById(id); el.classList.remove("invalid");
+          const v = Number(el.value);
+          if (el.value.trim()==="" || Number.isNaN(v) || (!allowZero && v<=0) || v<min || v>max) { errors.push(key); el.classList.add("invalid"); continue; }
+          data[key] = v;
+        }
+        if (errors.length) { err.textContent = ({uz:"Tekshiring: ",en:"Check: ",ru:"Проверьте: "}[MA.lang]) + errors.join(", "); err.classList.remove("hidden"); return; }
+        const spin=document.getElementById("dia-spin"), btn=document.getElementById("dia-submit");
+        spin.classList.remove("hidden"); btn.disabled=true;
+        try { renderDia(await MA.api("/api/predict", { method:"POST", body: JSON.stringify(data) })); }
+        catch(e2){ err.textContent=e2.message; err.classList.remove("hidden"); }
+        finally { spin.classList.add("hidden"); btn.disabled=false; }
+      });
+      function renderDia(r) {
+        document.getElementById("dia-result").classList.remove("hidden");
+        const diabetic = r.prediction === 1;
+        const badge = document.getElementById("dia-badge");
+        badge.className = "rounded-xl p-4 flex items-center gap-3 border " + (diabetic?"verdict-diabetic":"verdict-healthy");
+        const icon = document.getElementById("dia-icon");
+        icon.className = "icon-bg w-10 h-10 rounded-full flex items-center justify-center";
+        icon.innerHTML = diabetic ? '<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3m0 4h.01M4.93 19h14.14a2 2 0 001.74-3l-7.07-12a2 2 0 00-3.48 0L3.2 16a2 2 0 001.73 3z"/></svg>' : '<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>';
+        document.getElementById("dia-label").textContent = MA.t("dg.verdict");
+        document.getElementById("dia-value").textContent = diabetic ? MA.t("dg.diabetic") : MA.t("dg.healthy");
+        document.getElementById("dia-conf").textContent = ((r.confidence||0)*100).toFixed(1)+"%";
+        const bar = document.getElementById("dia-bar");
+        bar.style.width = Math.max(5,(r.confidence||0)*100)+"%";
+        bar.className = "h-full transition-all duration-500 " + (diabetic?"bar-diabetic":"bar-healthy");
+        document.getElementById("dia-msg").textContent = MA.lang==="uz"?r.message_uz:r.message_en;
+        document.getElementById("dia-result").scrollIntoView({behavior:"smooth",block:"nearest"});
+      }
+    </script>
+  </body>
+</html>

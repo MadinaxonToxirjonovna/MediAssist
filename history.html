@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MediAssist — Tarix</title>
+    <link rel="icon" href="/assets/medical-icon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/styles.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <script>tailwind.config={theme:{extend:{colors:{brand:{50:"#EFF6FF",100:"#DBEAFE",500:"#3B82F6",600:"#2563EB",700:"#1D4ED8"},success:"#10B981",danger:"#EF4444",bg:"#F9FAFB"},fontFamily:{sans:["Inter","system-ui","sans-serif"]}}}};</script>
+  </head>
+  <body>
+    <div id="ma-nav" data-active="history"></div>
+
+    <main class="max-w-4xl mx-auto px-4 py-8">
+      <h1 class="text-2xl font-semibold text-slate-900 mb-1" data-i18n-key="hist.title">Kasalliklar tarixi</h1>
+      <p class="text-slate-500 mb-6" data-i18n-key="hist.sub">Avval o'tkazilgan barcha tahlillar.</p>
+
+      <div id="historyList" class="space-y-3">
+        <div class="rounded-xl border border-slate-200 bg-white p-4 text-slate-400 text-sm" data-i18n="common.loading">Yuklanmoqda...</div>
+      </div>
+    </main>
+
+    <script src="/assets/common.js"></script>
+    <script src="/assets/page.js"></script>
+    <script>
+      Object.assign(MA.dict.uz, { hist:{title:"Kasalliklar tarixi", sub:"Avval o'tkazilgan barcha tahlillar.", kind:{diabetes:"Diabet",general:"Umumiy",image:"Rasm tahlili"}}});
+      Object.assign(MA.dict.en, { hist:{title:"Health history", sub:"All previous analyses.", kind:{diabetes:"Diabetes",general:"General",image:"Image analysis"}}});
+      Object.assign(MA.dict.ru, { hist:{title:"История здоровья", sub:"Все предыдущие анализы.", kind:{diabetes:"Диабет",general:"Общий",image:"Анализ изображения"}}});
+      MA.page({ active: "history" });
+
+      function escapeHtml(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+      async function load() {
+        const list = document.getElementById("historyList");
+        try {
+          const items = await MA.api("/api/history?limit=100");
+          if (!items.length) {
+            list.innerHTML = `<div class="text-slate-400 text-sm">${MA.t("common.none")}</div>`;
+            return;
+          }
+          list.innerHTML = items.map(renderItem).join("");
+          list.querySelectorAll("[data-del]").forEach((b) => {
+            b.addEventListener("click", async () => {
+              if (!confirm(MA.t("common.confirmDelete"))) return;
+              await MA.api(`/api/history/${b.dataset.del}`, { method: "DELETE" });
+              load();
+            });
+          });
+        } catch (e) {
+          list.innerHTML = `<div class="rounded-xl border border-red-200 bg-red-50 text-red-700 p-4 text-sm">${e.message}</div>`;
+        }
+      }
+
+      function renderItem(it) {
+        const r = it.result || {};
+        const lines = [];
+        if (it.kind === "diabetes") {
+          const verdict = r.prediction === 1
+            ? {uz:"Diabet xavfi",en:"Diabetes risk",ru:"Риск диабета"}[MA.lang]
+            : {uz:"Sog'lom",en:"Healthy",ru:"Здоров"}[MA.lang];
+          const conf = ((r.confidence || 0) * 100).toFixed(0) + "%";
+          lines.push(`<div class="font-semibold">${verdict} · ${conf}</div>`);
+          lines.push(`<div class="text-xs text-slate-500">Glucose ${it.inputs.Glucose || it.inputs.glucose || "?"} · BMI ${it.inputs.BMI || it.inputs.bmi || "?"} · Age ${it.inputs.Age || it.inputs.age || "?"}</div>`);
+        } else {
+          lines.push(`<div class="font-semibold">${escapeHtml(MA.lang === "uz" ? r.summary_uz : r.summary_en)}</div>`);
+          if (r.likely_conditions) {
+            lines.push(`<div class="text-xs text-slate-500 mt-0.5">${r.likely_conditions.map(c => escapeHtml(MA.lang === "uz" ? c.name_uz : c.name_en)).join(" · ")}</div>`);
+          }
+        }
+        const kindLbl = MA.t(`hist.kind.${it.kind}`) || it.kind;
+        return `<div class="rounded-xl border border-slate-200 bg-white p-4 flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-[11px] uppercase tracking-wide text-brand-600 font-semibold">${kindLbl}</div>
+            ${lines.join("")}
+            <div class="text-[11px] text-slate-400 mt-2">${it.created_at}</div>
+          </div>
+          <button data-del="${it.id}" class="shrink-0 text-xs text-red-600 hover:bg-red-50 rounded px-2 py-1" data-i18n="common.delete">O'chirish</button>
+        </div>`;
+      }
+
+      load();
+    </script>
+  </body>
+</html>

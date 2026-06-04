@@ -1,0 +1,17 @@
+{
+  "name": "MediAssist",
+  "short_name": "MediAssist",
+  "description": "AI-powered health portal",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#F9FAFB",
+  "theme_color": "#3B82F6",
+  "icons": [
+    {
+      "src": "/assets/medical-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
